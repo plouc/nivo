@@ -52,8 +52,8 @@ export const computeSeries = <
         }
     >()
 
-    let maxSum: number
-    let maxValues: number
+    let maxSum = 0
+    let maxValues = 0
 
     data.forEach(serie => {
         serie.data.forEach(datum => {
@@ -68,8 +68,7 @@ export const computeSeries = <
 
             const slice = slices.get(datum.x)!
 
-            const total = slice.total + datum.y
-            slice.total = total
+            slice.total += Math.abs(datum.y)
 
             slice.values.set(serie.id, {
                 serieId: serie.id,
@@ -79,12 +78,10 @@ export const computeSeries = <
                 beforeHeight: 0,
             })
 
-            if (maxSum === undefined || total > maxSum) {
-                maxSum = total
+            if (slice.total > maxSum) {
+                maxSum = slice.total
             }
-            if (maxValues === undefined || slice.values.size > maxValues) {
-                maxValues = slice.values.size
-            }
+            maxValues = Math.max(maxValues, slice.values.size)
         })
     })
 
@@ -94,8 +91,8 @@ export const computeSeries = <
 
     const heightScale = castLinearScale<number, number>(
         scaleLinear<number, number>()
-            .domain([0, maxSum!])
-            .range([0, height - maxValues! * spacing])
+            .domain([0, maxSum])
+            .range([0, maxSum === 0 ? 0 : height - maxValues * spacing])
     )
 
     slices.forEach((slice, x) => {
@@ -109,17 +106,15 @@ export const computeSeries = <
             offset = height - sliceHeight
         }
 
+        let totalBefore = 0
         Array.from(slice.values.values())
             .sort((a, b) => b.value - a.value)
-            .forEach((value, position, all) => {
-                const previousValues = all.filter((_i, pos) => pos < position)
-                const beforeValue = previousValues.reduce((t, v) => t + v.value, 0)
-
-                const sliceValue = slice.values.get(value.serieId)!
-                sliceValue.position = position
-                sliceValue.height = heightScale(value.value)
-                sliceValue.beforeHeight =
-                    heightScale(beforeValue) + offset + spacing * (previousValues.length + 0.5)
+            .forEach((value, position) => {
+                const magnitude = Math.abs(value.value)
+                value.position = position
+                value.height = heightScale(magnitude)
+                value.beforeHeight = heightScale(totalBefore) + offset + spacing * (position + 0.5)
+                totalBefore += magnitude
             })
     })
 

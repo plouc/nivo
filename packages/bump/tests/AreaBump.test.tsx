@@ -1,5 +1,5 @@
 import { mount } from 'enzyme'
-import { AreaBump, AreaBumpSvgProps } from '../src'
+import { AreaBump, AreaBumpCustomLayerProps, AreaBumpSvgProps } from '../src'
 
 interface Datum {
     x: number
@@ -90,6 +90,54 @@ it('should render a basic area bump chart', () => {
 
     const areaC = wrapper.find(`path[data-testid='area.C']`)
     expect(areaC.exists()).toBeTruthy()
+})
+
+describe('signed values', () => {
+    const getPoints = (values: number[][]) => {
+        const data = values.map((seriesValues, index) => ({
+            id: String(index),
+            data: seriesValues.map((y, x) => ({ x, y })),
+        }))
+        const layer = jest.fn(
+            (_props: AreaBumpCustomLayerProps<Datum, Record<string, unknown>>) => null
+        )
+        mount(
+            <AreaBump<Datum>
+                {...baseProps}
+                data={data}
+                height={130}
+                spacing={10}
+                layers={[layer]}
+            />
+        )
+        return layer.mock.calls[0][0].series.map(serie =>
+            serie.points.map(({ y, height }) => [y, height])
+        )
+    }
+
+    it('ranks gains above zero and losses below it, sizing each band by magnitude', () => {
+        const [gainThenLoss, breakEven, lossThenGain] = getPoints([
+            [8, -6],
+            [0, 0],
+            [-2, 4],
+        ])
+        expect(gainThenLoss).toEqual([
+            [45, 80],
+            [95, 60],
+        ])
+        expect(breakEven).toEqual([
+            [95, 0],
+            [55, 0],
+        ])
+        expect(lossThenGain).toEqual([
+            [115, 20],
+            [25, 40],
+        ])
+    })
+
+    it('gives an all-zero chart zero-height bands', () => {
+        expect(getPoints([[0], [0]])).toEqual([[[60, 0]], [[70, 0]]])
+    })
 })
 
 describe('style', () => {
