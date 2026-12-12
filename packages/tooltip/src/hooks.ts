@@ -48,7 +48,8 @@ export const useTooltipHandlers = (container: MutableRefObject<HTMLDivElement>) 
             const y = (clientY - bounds.top) * scaling
 
             if (anchor === 'left' || anchor === 'right') {
-                if (x < bounds.width / 2) anchor = 'right'
+                // x has already been converted to layout pixels.
+                if (x < offsetWidth / 2) anchor = 'right'
                 else anchor = 'left'
             }
 
