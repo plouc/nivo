@@ -65,12 +65,14 @@ export function useAreaGenerator<Y extends AllowedValue>({
 
 function usePoints<Series extends LineSeries>({
     series,
+    pointId,
     getPointColor,
     getPointBorderColor,
     formatX,
     formatY,
 }: {
     series: ComputedSeries<Series>[]
+    pointId: CommonLineProps<Series>['pointId']
     getPointColor: (context: PointColorContext<Series>) => string
     getPointBorderColor: (point: Omit<Point<Series>, 'borderColor'>) => string
     formatX: (x: InferX<Series>) => string
@@ -87,7 +89,12 @@ function usePoints<Series extends LineSeries>({
                             color?: string
                             borderColor?: string
                         } = {
-                            id: `${seriesItem.id}.${indexInSeries}`,
+                            id: pointId
+                                ? JSON.stringify([
+                                      seriesItem.id,
+                                      pointId({ seriesId: seriesItem.id, data: datum.data }),
+                                  ])
+                                : `${seriesItem.id}.${indexInSeries}`,
                             indexInSeries,
                             absIndex: acc.length + indexInSeries,
                             seriesIndex,
@@ -113,7 +120,7 @@ function usePoints<Series extends LineSeries>({
                     }),
             ]
         }, [] as Point<Series>[])
-    }, [series, getPointColor, getPointBorderColor, formatX, formatY])
+    }, [series, pointId, getPointColor, getPointBorderColor, formatX, formatY])
 }
 
 export const useSlices = <Series extends LineSeries>({
@@ -215,6 +222,7 @@ export const useLine = <Series extends LineSeries>({
     colors = commonDefaultProps.colors as OrdinalColorScaleConfig<Series>,
     curve = commonDefaultProps.curve,
     areaBaselineValue = commonDefaultProps.areaBaselineValue as InferY<Series>,
+    pointId,
     pointColor = commonDefaultProps.pointColor as InheritedColorConfig<PointColorContext<Series>>,
     pointBorderColor = commonDefaultProps.pointBorderColor as InheritedColorConfig<
         Omit<Point<Series>, 'borderColor'>
@@ -232,6 +240,7 @@ export const useLine = <Series extends LineSeries>({
         | 'colors'
         | 'curve'
         | 'areaBaselineValue'
+        | 'pointId'
         | 'pointColor'
         | 'pointBorderColor'
     > & {
@@ -314,6 +323,7 @@ export const useLine = <Series extends LineSeries>({
 
     const points = usePoints<Series>({
         series,
+        pointId,
         getPointColor,
         getPointBorderColor,
         formatX,

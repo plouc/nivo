@@ -291,6 +291,21 @@ const props: ChartProperty[] = [
         group: 'Points',
     },
     {
+        key: 'pointId',
+        help: 'Assigns stable identities to points.',
+        description: `
+            The callback receives the datum and its series id. Return a string or number
+            that uniquely identifies the datum within its series, for example
+            \`({ data }) => data.recordId\`. Use it when data can be filtered or reordered
+            so a point keeps its identity across updates. Without an accessor, points
+            are identified by their position in each series.
+        `,
+        type: 'Function',
+        flavors: ['svg', 'canvas'],
+        required: false,
+        group: 'Points',
+    },
+    {
         key: 'pointSize',
         help: 'Size of the points.',
         flavors: allFlavors,
