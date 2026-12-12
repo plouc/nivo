@@ -1,6 +1,6 @@
 import renderer from 'react-test-renderer'
 import { mount } from 'enzyme'
-import { DotsItem, LineCurveFactoryId } from '@nivo/core'
+import { DotsItem, DotsItemSymbolProps, LineCurveFactoryId } from '@nivo/core'
 import { Axis } from '@nivo/axes'
 import { Line } from '../src'
 import { LINE_UNIQUE_ID_PREFIX } from '../src/hooks'
@@ -56,6 +56,78 @@ it('should support multiple lines', () => {
         },
     ]
     renderer.create(<Line width={500} height={300} data={data} animate={false} />)
+})
+
+it.each([true, false])('keeps point elements across updates with pointId=%s', stableIds => {
+    const removed = { x: 0, y: 1, recordId: 'removed' }
+    const retained = { x: 1, y: 2, recordId: 'retained' }
+    const other = { x: 2, y: 3, recordId: 'other' }
+    const pointSymbol = ({ datum }: DotsItemSymbolProps<typeof retained>) => (
+        <circle data-record-id={datum.recordId} r={2} />
+    )
+    const wrapper = mount(
+        <Line
+            width={500}
+            height={300}
+            data={[{ id: 'A', data: [removed, retained, other] }]}
+            pointId={stableIds ? ({ data }) => data.recordId : undefined}
+            pointSymbol={pointSymbol}
+            animate={false}
+        />
+    )
+    const getPoint = () => wrapper.find('circle[data-record-id="retained"]').getDOMNode()
+    const originalPoint = getPoint()
+
+    wrapper.setProps({ data: [{ id: 'A', data: [{ ...retained, y: 5 }, other] }] })
+
+    expect(wrapper.find(DotsItem)).toHaveLength(2)
+    const filteredPoint = getPoint()
+    expect(filteredPoint === originalPoint).toBe(stableIds)
+
+    wrapper.setProps({ data: [{ id: 'A', data: [other, retained] }] })
+
+    expect(getPoint() === filteredPoint).toBe(stableIds)
+})
+
+it('scopes custom point ids by series and keeps numeric zero as an id', () => {
+    const wrapper = mount(
+        <Line
+            width={500}
+            height={300}
+            data={[
+                { id: 'A', data: [{ x: 0, y: 1, recordId: 0 }] },
+                { id: 'B', data: [{ x: 0, y: 2, recordId: 0 }] },
+            ]}
+            pointId={({ data }) => data.recordId}
+            animate={false}
+        />
+    )
+
+    expect(wrapper.find(DotsItem).map(item => item.prop('testId'))).toEqual([
+        'line.point.["B",0]',
+        'line.point.["A",0]',
+    ])
+})
+
+it('uses series and index ids when no point accessor is provided', () => {
+    const wrapper = mount(
+        <Line
+            width={500}
+            height={300}
+            data={[
+                {
+                    id: 'A',
+                    data: [
+                        { x: 0, y: null },
+                        { x: 1, y: 2 },
+                    ],
+                },
+            ]}
+            animate={false}
+        />
+    )
+
+    expect(wrapper.find(DotsItem).map(item => item.prop('testId'))).toEqual(['line.point.A.0'])
 })
 
 it('should create slice for each x value', () => {

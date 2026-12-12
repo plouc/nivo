@@ -195,6 +195,11 @@ export type CommonLineProps<Series extends LineSeries> = {
     colors: OrdinalColorScaleConfig<Series>
     lineWidth: number
     enablePoints: boolean
+    /** A stable datum identifier, unique within its series. Defaults to the point index. */
+    pointId?: (point: {
+        seriesId: InferSeriesId<Series>
+        data: Series['data'][number]
+    }) => AllowedSeriesId
     pointSymbol?: DotsItemSymbolComponent<Point<Series>['data']>
     pointSize: number
     pointColor: InheritedColorConfig<PointColorContext<Series>>

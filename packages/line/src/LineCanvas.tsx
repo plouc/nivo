@@ -50,6 +50,7 @@ const InnerLineCanvas = <Series extends LineSeries>({
     areaBaselineValue = canvasDefaultProps.areaBaselineValue as InferY<Series>,
     areaOpacity = canvasDefaultProps.areaOpacity,
     enablePoints = canvasDefaultProps.enablePoints,
+    pointId,
     pointSize = canvasDefaultProps.pointSize,
     pointColor = canvasDefaultProps.pointColor as InheritedColorConfig<PointColorContext<Series>>,
     pointBorderWidth = canvasDefaultProps.pointBorderWidth,
@@ -99,6 +100,7 @@ const InnerLineCanvas = <Series extends LineSeries>({
         colors,
         curve,
         areaBaselineValue,
+        pointId,
         pointColor,
         pointBorderColor,
     })
