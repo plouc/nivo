@@ -58,7 +58,7 @@ please use the [Components Explorer](http://nivo.rocks/components/).
 
 Donations are welcome to help improving **nivo** [[Become a backer](https://opencollective.com/nivo#backer)]
 
-<a href="https://opencollective.com/nivo#backers" target="_blank"><img src="https://opencollective.com/nivo/backers.svg?width=890"></a>
+<a href="https://opencollective.com/nivo#backers" target="_blank"><img alt="View nivo backers on Open Collective" src="https://opencollective.com/nivo/backers.svg?width=890"></a>
 
 ## Open Collective Sponsors
 
