@@ -43,7 +43,7 @@ export const Bullet = forwardRef((props: BulletSvgProps, forwardedRef: Ref<SVGSV
         onMeasureClick,
         onMarkerClick,
         role,
-        renderWrapper,        
+        renderWrapper,
     } = { ...defaultProps, ...props }
 
     const { margin, innerWidth, innerHeight } = useDimensions(width, height, partialMargin)
