@@ -81,6 +81,7 @@ export type CommonBulletProps = Dimensions & {
     isInteractive: boolean
 
     role: string
+    renderWrapper: boolean
 }
 
 export type BulletHandlers = {
