@@ -13,7 +13,7 @@ const InnerResponsiveWrapper = ({ children, width, height, onResize, debounceRes
         onResize?.(dimensions)
     }, [dimensions, onResize])
 
-    return <>{children(dimensions)}</>
+    return <div style={dimensions}>{children(dimensions)}</div>
 }
 
 export const ResponsiveWrapper = ({
