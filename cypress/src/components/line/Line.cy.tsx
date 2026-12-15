@@ -48,6 +48,39 @@ describe('Line', () => {
         cy.get('svg + div').should('not.exist')
     })
 
+    it('should keep responsive slice tooltips on the correct side of the pointer', () => {
+        cy.mount(
+            <div style={{ width: 500, height: 300 }}>
+                <ResponsiveLine
+                    data={defaultData}
+                    enableSlices="y"
+                    animate={false}
+                    sliceTooltip={() => <div>Slice tooltip</div>}
+                />
+            </div>
+        )
+
+        cy.get('svg').should('have.attr', 'width', '500')
+        cy.get('rect[data-ref]')
+            .first()
+            .then($slice => {
+                const bounds = $slice[0].getBoundingClientRect()
+                const clientY = bounds.top + bounds.height / 2
+                const leftPointer = bounds.left + 25
+                const rightPointer = bounds.right - 25
+
+                cy.wrap($slice).trigger('mousemove', { clientX: leftPointer, clientY })
+                cy.contains('Slice tooltip').should($tooltip => {
+                    expect($tooltip[0].getBoundingClientRect().left).to.be.greaterThan(leftPointer)
+                })
+
+                cy.wrap($slice).trigger('mousemove', { clientX: rightPointer, clientY })
+                cy.contains('Slice tooltip').should($tooltip => {
+                    expect($tooltip[0].getBoundingClientRect().right).to.be.lessThan(rightPointer)
+                })
+            })
+    })
+
     testChartResponsiveness(defaults => (
         <ResponsiveLine
             data={defaultData}
