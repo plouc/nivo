@@ -83,6 +83,7 @@ export type LegendData = {
     label: string | number
     hidden: boolean
     color: string
+    fill?: string
 }
 
 export interface BarLegendProps extends LegendProps {
