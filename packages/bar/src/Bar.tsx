@@ -6,6 +6,8 @@ import {
     SvgWrapper,
     // @ts-expect-error no types
     bindDefs,
+    // @ts-expect-error no types
+    patternTypes,
     useDimensions,
     useMotionConfig,
     WithChartRef,
@@ -28,6 +30,7 @@ import {
 } from './types'
 import { BarTotals } from './BarTotals'
 import { useComputeLabelLayout } from './compute/common'
+import { getLegendDataWithPatterns } from './compute/legends'
 
 type InnerBarProps<D extends BarDatum> = Omit<
     BarSvgProps<D>,
@@ -276,10 +279,24 @@ const InnerBar = <D extends BarDatum>({
         ]
     )
 
-    const boundDefs = bindDefs(defs, bars, fill, {
+    const boundDefs: NonNullable<BarSvgProps<D>['defs']>[number][] = bindDefs(defs, bars, fill, {
         dataKey: 'data',
         targetKey: 'data.fill',
     })
+    const svgLegends =
+        fill?.length && layers.includes('bars') && legendsWithData.length > 0
+            ? getLegendDataWithPatterns(
+                  legendsWithData,
+                  barsWithValue,
+                  new Set(
+                      boundDefs
+                          .filter(({ type }) =>
+                              Object.prototype.hasOwnProperty.call(patternTypes, type)
+                          )
+                          .map(({ id }) => `url(#${id})`)
+                  )
+              )
+            : legendsWithData
 
     const layerById: Record<BarLayerId, ReactNode> = {
         annotations: null,
@@ -349,7 +366,7 @@ const InnerBar = <D extends BarDatum>({
                 key="legends"
                 width={innerWidth}
                 height={innerHeight}
-                legends={legendsWithData}
+                legends={svgLegends}
                 toggleSerie={toggleSerie}
             />
         )
@@ -388,7 +405,7 @@ const InnerBar = <D extends BarDatum>({
         innerWidth,
         innerHeight,
         bars,
-        legendData: legendsWithData,
+        legendData: svgLegends,
         enableLabel,
         xScale,
         yScale,

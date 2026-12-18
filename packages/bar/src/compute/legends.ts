@@ -3,6 +3,7 @@ import {
     BarLegendProps,
     BarSvgProps,
     BarsWithHidden,
+    ComputedBarDatumWithValue,
     LegendData,
     LegendLabelDatum,
 } from '../types'
@@ -86,4 +87,51 @@ export const getLegendData = <RawDatum extends BarDatum>({
     }
 
     return getLegendDataForKeys(bars, layout, direction, groupMode, reverse, getLegendLabel)
+}
+
+const getSharedPatternFills = <RawDatum extends BarDatum>(
+    bars: readonly ComputedBarDatumWithValue<RawDatum>[],
+    from: BarLegendProps['dataFrom'],
+    patternFills: ReadonlySet<string>
+) => {
+    const shared = new Map<LegendData['id'], LegendData['fill']>()
+
+    for (const { data, width, height } of bars) {
+        if (data.hidden || width <= 0 || height <= 0) continue
+
+        const id = from === 'keys' ? data.id : data.indexValue
+        const fill = data.fill && patternFills.has(data.fill) ? data.fill : undefined
+        // A swatch should not imply that bars with different or missing fills share a pattern.
+        shared.set(id, !shared.has(id) || shared.get(id) === fill ? fill : undefined)
+    }
+
+    return shared
+}
+
+export const getLegendDataWithPatterns = <RawDatum extends BarDatum>(
+    legends: [BarLegendProps, LegendData[]][],
+    bars: readonly ComputedBarDatumWithValue<RawDatum>[],
+    patternFills: ReadonlySet<string>
+): [BarLegendProps, LegendData[]][] => {
+    if (patternFills.size === 0) return legends
+
+    const fillsBySource = new Map<
+        BarLegendProps['dataFrom'],
+        Map<LegendData['id'], LegendData['fill']>
+    >()
+    return legends.map(([legend, data]) => {
+        if (legend.data) return [legend, data]
+
+        const fills =
+            fillsBySource.get(legend.dataFrom) ??
+            getSharedPatternFills(bars, legend.dataFrom, patternFills)
+        fillsBySource.set(legend.dataFrom, fills)
+        return [
+            legend,
+            data.map(item => {
+                const fill = fills.get(item.id)
+                return fill === undefined ? item : { ...item, fill }
+            }),
+        ]
+    })
 }
