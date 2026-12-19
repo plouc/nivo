@@ -79,3 +79,30 @@ describe('layout', () => {
         expect(sizes[2].height).toBeGreaterThan(sizes[0].height)
     })
 })
+
+describe('legend order', () => {
+    const legends = [
+        { anchor: 'right', direction: 'column', itemWidth: 80, itemHeight: 20 },
+        { anchor: 'bottom', direction: 'row', itemWidth: 80, itemHeight: 20 },
+    ] as const
+
+    it('orders column legends from the top of a vertical stack without reversing rows', () => {
+        const wrapper = mount(<Marimekko {...commonProps} legends={legends} />)
+        expect(wrapper.find('text').map(node => node.text())).toEqual([
+            'agree',
+            'disagree',
+            'disagree',
+            'agree',
+        ])
+    })
+
+    it('keeps dimension order for both legends in a horizontal layout', () => {
+        const wrapper = mount(<Marimekko {...commonProps} layout="horizontal" legends={legends} />)
+        expect(wrapper.find('text').map(node => node.text())).toEqual([
+            'disagree',
+            'agree',
+            'disagree',
+            'agree',
+        ])
+    })
+})
