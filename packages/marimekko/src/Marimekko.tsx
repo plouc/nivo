@@ -148,7 +148,11 @@ const InnerMarimekko = <Datum,>({
                         {...legend}
                         containerWidth={innerWidth}
                         containerHeight={innerHeight}
-                        data={legendData}
+                        data={
+                            layout === 'vertical' && legend.direction === 'column'
+                                ? [...legendData].reverse()
+                                : legendData
+                        }
                     />
                 ))}
             </g>
